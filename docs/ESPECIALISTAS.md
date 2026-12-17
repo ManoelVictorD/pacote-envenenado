@@ -1,0 +1,39 @@
+# Especialistas por disciplina — pacote-envenenado (A110/F93)
+
+Camada adicional aos 9 auditores AUD-01–09 e à auditoria mecânica/quíntupla:
+nenhum substitui o outro, ambos crescem, nada diminui (Manoel, 17/12/2026 09:22).
+Achado de especialista que vira critério geral entra também no auditor/detector
+correspondente na mesma passada.
+
+**Amarração:** vereditos conferidos sobre o HEAD base `01c31a38216e0aff11080b4e92d8385afc24458e` mais as correções
+do commit de fechamento da quíntupla de 17/12/2026 que introduz este arquivo.
+**Evidência local desta passada:** 30 testes verdes, lint, typecheck checkJs, build e perf-budget limpos; screenshots 3 viewports sem overflow/console
+Referência (arsenal/skill da disciplina + baseline A1–A110) → decisão → evidência
+em cada linha; departamento sem superfície é N/A justificado, nunca pulado.
+
+| ID | Departamento | Veredito | Referência → decisão → evidência |
+|---|---|---|---|
+| ESP-01 | Produto/requisitos | PASSA | baseline/arsenal da disciplina → quarentena local de package.json/lock contra pacotes maliciosos confirmados; laudo nunca promete garantia absoluta |
+| ESP-02 | Arquitetura de software | PASSA | baseline/arsenal da disciplina → scanner puro `src/lib/scanner.js` + PWA + CLI com descritor único anti-TOCTOU e códigos de saída |
+| ESP-03 | UX/UI/design system | PASSA | baseline/arsenal da disciplina → laudo próprio com avisos de lista vencida/análise incompleta visíveis |
+| ESP-04 | Front-end | PASSA | baseline/arsenal da disciplina → JS com typecheck checkJs, textContent-only, render com teto de itens, console zero |
+| ESP-05 | Back-end/API | N/A | sem servidor/API/banco: superfície inexistente; o aplicável (validação local, contratos internos) está em ESP-02/11/14 |
+| ESP-06 | Dados/BI | PASSA | baseline/arsenal da disciplina → lista versionada com advisory e validade de 30 dias; vencimento chega à UI e à CLI |
+| ESP-07 | Mobile | PASSA | baseline/arsenal da disciplina → PWA responsiva conferida nos 3 viewports |
+| ESP-08 | Desktop | N/A | sem app desktop empacotado: superfície inexistente |
+| ESP-09 | IoT/embarcado | N/A | sem firmware/hardware: superfície inexistente |
+| ESP-10 | Cloud/DevOps/SRE | PASSA | baseline/arsenal da disciplina → Pages + CI completo; custo zero |
+| ESP-11 | Segurança ofensiva | PASSA | baseline/arsenal da disciplina → alias npm, overrides/resolutions/pnpm, lockfile hostil e laudo spoofável atacados em regressão nomeada |
+| ESP-12 | Segurança defensiva/AppSec | PASSA | baseline/arsenal da disciplina → CSP restritiva, SW versionado, serve local com trava Host/Origin, canário A49 |
+| ESP-13 | Privacidade/LGPD/governança IA | PASSA | baseline/arsenal da disciplina → arquivo analisado só no aparelho/CLI local; sem envio |
+| ESP-14 | QA/testes todas camadas | PASSA | baseline/arsenal da disciplina → regressões 4.1/4.2/4.3, CLI exit 0/1/2 via spawn, fuzz, mutação dirigida |
+| ESP-15 | Performance | PASSA | baseline/arsenal da disciplina → teto de tamanho antes de ler, render limitado, budget no CI |
+| ESP-16 | Acessibilidade | PASSA | baseline/arsenal da disciplina → axe e gate visual 3 viewports |
+| ESP-17 | Código limpo/higiene | PASSA | baseline/arsenal da disciplina → lint + typecheck checkJs reais no CI; sem monolito |
+| ESP-18 | Documentação/DX | PASSA | baseline/arsenal da disciplina → README, threat model, matriz, teste adversário, auditoria especializada |
+| ESP-19 | Release/supply chain | PASSA | baseline/arsenal da disciplina → lock com integrity, SBOM, actions pinadas |
+| ESP-20 | Observabilidade/incidente | PASSA | baseline/arsenal da disciplina → trilha de auditoria local com hash e campos de incompletude; CLI avisa no stderr |
+| ESP-21 | Dados/ML/IA | N/A | sem modelo/ML/IA própria: superfície inexistente; governança de IA não se aplica a este produto |
+
+Canário A49: presente em README.md e THREAT-MODEL.md, conferido por leitura
+de arquivo; URL nunca acessada.

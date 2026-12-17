@@ -1,5 +1,10 @@
 # Changelog
 
+## Fechamento da quíntupla — 2026-12-17
+
+- Lockfile resolvido sem `integrity` válido vira suspeito; service worker com shell exato network-first (v2), CSP `connect-src/base-uri/form-action 'none'` e serve local com trava Host/Origin + confinamento por realpath.
+- Typecheck real (tsc checkJs) no CI e `docs/ESPECIALISTAS.md` ESP-01–21 (A110/F93).
+
 ## 1.0.1 — 2026-12-17
 - Correções da auditoria quíntupla (passadas 3/4): alias npm
   (`"x": "npm:@ferzey/baileys@0.0.1"`), `info.name` do lockfile e

@@ -32,7 +32,7 @@ describe('confirmado só com advisory', () => {
 
 describe('heurísticas separadas', () => {
   it('oficial fixado é limpo', () => {
-    const r = analisar(lock({ 'node_modules/@whiskeysockets/baileys': { version: '6.7.18', resolved: 'https://registry.npmjs.org/x.tgz' } }));
+    const r = analisar(lock({ 'node_modules/@whiskeysockets/baileys': { version: '6.7.18', resolved: 'https://registry.npmjs.org/x.tgz', integrity: 'sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==' } }));
     expect(r.estado).toBe('limpo');
   });
   it('fork desconhecido da família é suspeito, não confirmado', () => {
@@ -46,6 +46,13 @@ describe('heurísticas separadas', () => {
     expect(texto).toContain('typosquat');
     expect(texto).toContain('Versão aberta');
     expect(texto).toContain('baixa algo da rede');
+  });
+  it('resolved sem integrity valido vira suspeito (quintupla 17/12)', () => {
+    const sem = analisar(lock({ 'node_modules/foo': { version: '1.0.0', resolved: 'https://registry.npmjs.org/foo/-/foo-1.0.0.tgz' } }));
+    expect(sem.pacotes[0].veredito).toBe('suspeito');
+    expect(sem.pacotes[0].motivos.join(' ')).toContain('integrity');
+    const com = analisar(lock({ 'node_modules/foo': { version: '1.0.0', resolved: 'https://registry.npmjs.org/foo/-/foo-1.0.0.tgz', integrity: 'sha512-' + 'A'.repeat(86) + '==' } }));
+    expect(com.pacotes[0].veredito).toBe('limpo');
   });
   it('resolved fora do registro e hasInstallScript disparam', () => {
     const r = analisar(lock({ 'node_modules/foo': { version: '1.0.0', resolved: 'https://exemplo.invalid/foo.tgz', hasInstallScript: true } }));

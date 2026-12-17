@@ -21,6 +21,7 @@ export function distancia(a, b) {
   return dp[a.length][b.length];
 }
 
+/** @type {[RegExp, string][]} */
 const PADROES_SCRIPT = [
   [/\b(curl|wget)\b/i, 'baixa algo da rede no script de instalação'],
   [/\beval\s*\(|new\s+Function/i, 'executa código montado na hora (eval/Function)'],
@@ -58,6 +59,9 @@ export function motivosHeuristicos(nome, versao, extras = {}) {
       if (url.protocol !== 'https:') motivos.push('Lockfile resolve por HTTP sem TLS: o tarball pode ser trocado no caminho.');
       if (url.hostname !== REGISTRO) motivos.push(`Lockfile resolve de fora do registro npm (${truncar(url.hostname)}).`);
     } catch { motivos.push('Campo "resolved" do lockfile não é uma URL válida.'); }
+    if (!/^sha(512|384|256)-[A-Za-z0-9+/=]{40,}$/.test(String(extras.integrity ?? ''))) {
+      motivos.push('Lockfile sem integrity válido para o tarball resolvido: não dá para conferir se o pacote baixado é o auditado.');
+    }
   }
   if (extras.hasInstallScript === true) motivos.push('Pacote declara script de instalação (hasInstallScript no lockfile): ele roda na sua máquina durante o npm install.');
   for (const [rotulo, comando] of Object.entries(extras.scripts ?? {})) {
@@ -155,7 +159,7 @@ export function extrairPacotesComMeta(doc) {
         const doCaminho = nomeDoCaminho(chave);
         const real = typeof info.name === 'string' && info.name ? info.name : doCaminho;
         empurrar(real, info.version, {
-          resolved: info.resolved, hasInstallScript: info.hasInstallScript,
+          resolved: info.resolved, integrity: info.integrity, hasInstallScript: info.hasInstallScript,
           ...(real !== doCaminho ? { alias: doCaminho, via: 'alias-npm' } : {}),
         });
       }
@@ -174,7 +178,7 @@ export function extrairPacotesComMeta(doc) {
       if (!ehObjeto(info)) { empurrar(nome, info); continue; }
       const real = typeof info.name === 'string' && info.name ? info.name : nome;
       empurrar(real, info.version, {
-        resolved: info.resolved, hasInstallScript: info.hasInstallScript,
+        resolved: info.resolved, integrity: info.integrity, hasInstallScript: info.hasInstallScript,
         ...(real !== nome ? { alias: nome, via: 'alias-npm' } : {}),
       });
       andar(info.dependencies, prof + 1);
@@ -302,7 +306,7 @@ export function laudoMarkdown(r) {
 }
 
 export function listaVencida(agora = new Date()) {
-  const dias = (agora - new Date(`${LISTA_META.atualizadoEm}T00:00:00Z`)) / 86_400_000;
+  const dias = (agora.getTime() - new Date(`${LISTA_META.atualizadoEm}T00:00:00Z`).getTime()) / 86_400_000;
   return dias > LISTA_META.validadeDias;
 }
 export { LISTA_META, MALICIOSOS, OFICIAIS };

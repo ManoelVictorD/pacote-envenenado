@@ -4,7 +4,8 @@
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { join, extname, normalize } from 'node:path';
+import { join, extname, normalize, resolve, sep } from 'node:path';
+import { realpath } from 'node:fs/promises';
 
 const root = process.argv[2] ?? 'dist';
 const port = Number(process.argv[3] ?? 4173);
@@ -21,17 +22,33 @@ const MIME = {
 };
 
 const server = createServer(async (req, res) => {
+  // Trava Host/Origin (A52): DNS rebinding nao le o dist pela rede local.
+  const host = String(req.headers.host ?? '');
+  const origin = req.headers.origin;
+  if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)
+      || (origin && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin))) {
+    res.writeHead(403, { 'content-type': 'text/plain' });
+    res.end('forbidden');
+    return;
+  }
   try {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
     let path = decodeURIComponent(url.pathname);
     if (path === '/' || path === '') path = '/index.html';
     const file = join(root, normalize(path).replace(/^(\.\.[/\\])+/, ''));
+    const raizReal = await realpath(resolve(root)).catch(() => resolve(root));
+    const fileReal = await realpath(file).catch(() => null);
+    if (!fileReal || (fileReal !== raizReal && !fileReal.startsWith(raizReal + sep))) {
+      res.writeHead(404, { 'content-type': 'text/plain' });
+      res.end('not found');
+      return;
+    }
     let body;
     try {
       // Sem stat() antes do read: o par stat→read é uma corrida
       // (TOCTOU — CodeQL js/file-system-race). Ler direto e tratar o
       // ENOENT como 404 é atômico o bastante para um servidor de teste.
-      body = await readFile(file);
+      body = await readFile(fileReal);
     } catch (error) {
       if (error && error.code === 'ENOENT') {
         res.writeHead(404, { 'content-type': 'text/plain' });
@@ -40,7 +57,7 @@ const server = createServer(async (req, res) => {
       }
       throw error;
     }
-    res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
+    res.writeHead(200, { 'content-type': MIME[extname(fileReal)] ?? 'application/octet-stream' });
     res.end(body);
   } catch {
     res.writeHead(500, { 'content-type': 'text/plain' });

@@ -1,9 +1,9 @@
 // Service worker do Pacote Envenenado (baseline A29).
-// Cacheia SÓ o shell do app e os assets públicos versionados. NUNCA
-// cacheia dado de medição — o armazenamento local é o único lugar onde
-// o estado do usuário vive. Estratégia: cache-first com revalidação
-// em segundo plano para o shell; network-only para todo o resto.
-const CACHE_NAME = 'pacote-envenenado-v1';
+// Shell network-first (lista de maliciosos corrigida aparece na mesma
+// visita; cache so reserva offline), asset com hash cache-first, resto
+// sem cache. isShell exato por caminho relativo ao scope: './' virando
+// '' fazia endsWith('') sempre verdadeiro (quintupla 17/12).
+const CACHE_NAME = 'pacote-envenenado-v2';
 const SHELL = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
 ];
+const SHELL_PATHS = new Set(SHELL.map((p) => p.replace('./', '')));
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -29,25 +30,35 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) {
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  const scopePath = new URL(self.registration.scope).pathname;
+  const rel = url.pathname.startsWith(scopePath) ? url.pathname.slice(scopePath.length) : null;
+  if (rel === null) return;
+  const isShell = SHELL_PATHS.has(rel);
+  const isAsset = /^assets\/[^/]+\.(js|css|png|woff2?)$/.test(rel);
+  if (!isShell && !isAsset) return;
+  if (isAsset) {
+    event.respondWith(
+      caches.match(request).then((cached) => cached ?? fetch(request).then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })),
+    );
     return;
   }
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cached) => {
-      const network = fetch(request)
-        .then((response) => {
-          const url = new URL(request.url);
-          const path = url.pathname;
-          const isShell = SHELL.some((p) => path.endsWith(p.replace('./', '')));
-          const isAsset = /\/assets\/[^/]+\.(js|css|png|woff2?)$/.test(path);
-          if (response.ok && (isShell || isAsset)) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached ?? Promise.reject(new Error('offline')));
-      return cached ?? network;
-    }),
+    fetch(request).then((response) => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(request, { ignoreSearch: true })
+      .then((cached) => cached ?? Promise.reject(new Error('offline')))),
   );
 });
