@@ -67,10 +67,11 @@ TruffleHog, Trivy, Semgrep, CodeQL, dependency review, SBOM, `actions.lock`,
 zizmor, Socket Firewall, console silencioso, ZAP, Scorecard e uptime.
 Actions fixadas por SHA; Dependabot com cooldown de 7 dias.
 
-- **Canário A49 (ressalva honesta):** ainda não plantado neste repositório.
-  Nenhuma URL de canário é inventada nem acessada aqui; a trava
-  `canary-trava` permanece vermelha de propósito até o plantio real ser feito
-  pela rota válida, e então a URL entra neste README e no `THREAT-MODEL.md`.
+- **Canary token (A49) plantado em 17/12/2026:** https://canarytokens.com/images/4kkghgsgjz84ekf6vqcuyph8l/submit.aspx —
+  tripwire de detecção (web bug, memo conforme o repositório); se
+  alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca
+  acessada por nós; a trava `canary-trava` confere a presença aqui e
+  no THREAT-MODEL sem acessar a URL.
 
 ## Desenvolvimento
 

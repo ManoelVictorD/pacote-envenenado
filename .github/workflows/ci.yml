@@ -355,3 +355,11 @@ jobs:
         env:
           CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
         run: node scripts/console-check.mjs http://127.0.0.1:4173/
+
+      # Gate visual real: regressão com baselines versionadas nos 3
+      # viewports (desktop 1440, tablet 768, mobile 390), axe-core sem
+      # violação critical/serious, overflow zero e console silencioso.
+      - name: Gate visual + axe (3 viewports)
+        env:
+          CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+        run: npm run visual-check

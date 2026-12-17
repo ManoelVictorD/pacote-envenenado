@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // CLI local: varre package.json/package-lock.json sem executar nada deles.
 // Saída: 0 limpo, 1 suspeito, 2 confirmado, 3 erro de leitura/uso.
-import { readFileSync, appendFileSync, statSync } from 'node:fs';
+import { appendFileSync, closeSync, fstatSync, openSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { analisar, laudoMarkdown, LIMITES } from '../src/lib/scanner.js';
 
@@ -18,10 +18,16 @@ if (!arquivos.length || args.includes('--help') || args.includes('-h')) {
 let pior = 0;
 for (const arquivo of arquivos) {
   let texto;
+  let fd;
   try {
-    if (statSync(arquivo).size > LIMITES.bytes) throw new Error('arquivo acima do limite seguro');
-    texto = readFileSync(arquivo, 'utf8');
+    // Sem TOCTOU: abre uma vez e mede/lê pelo mesmo descritor — o arquivo
+    // conferido é exatamente o arquivo lido (js/file-system-race).
+    fd = openSync(arquivo, 'r');
+    if (!fstatSync(fd).isFile()) throw new Error('não é um arquivo comum');
+    if (fstatSync(fd).size > LIMITES.bytes) throw new Error('arquivo acima do limite seguro');
+    texto = readFileSync(fd, 'utf8');
   } catch (e) { console.error(`ERRO ao ler ${arquivo}: ${e.message}`); pior = Math.max(pior, 3); continue; }
+  finally { if (fd !== undefined) closeSync(fd); }
   const r = analisar(texto);
   const codigo = r.estado === 'confirmado' ? 2 : r.estado === 'suspeito' ? 1 : r.estado === 'erro' ? 3 : 0;
   pior = Math.max(pior, codigo);

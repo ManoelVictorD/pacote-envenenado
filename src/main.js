@@ -22,6 +22,23 @@ const ROTULO = { limpo: 'LIBERADO', suspeito: 'SUSPEITO — NÃO INSTALE AINDA',
 
 let textoAtual = EXEMPLOS.envenenado;
 let resultado = analisar(textoAtual);
+let carregandoArquivo = false;
+
+// Estado de carregamento real ao abrir/arrastar arquivo: o laudo mostra
+// skeleton com aria-busy até a leitura assíncrona resolver (ou falhar).
+async function lerArquivoEmQuarentena(arquivo) {
+  carregandoArquivo = true;
+  render();
+  try {
+    textoAtual = await arquivo.text();
+    resultado = analisar(textoAtual);
+  } catch {
+    resultado = analisar('');
+  } finally {
+    carregandoArquivo = false;
+    render();
+  }
+}
 
 function render() {
   app.replaceChildren();
@@ -47,9 +64,9 @@ function render() {
   acoes.append(btnAnalisar);
   const rotuloArquivo = el('label', 'botao-arquivo', 'Abrir arquivo…');
   const inputArquivo = el('input'); inputArquivo.type = 'file'; inputArquivo.accept = '.json,application/json';
-  inputArquivo.addEventListener('change', async () => {
+  inputArquivo.addEventListener('change', () => {
     const f = inputArquivo.files[0]; if (!f) return;
-    area.value = await f.text(); resultado = analisar(area.value); textoAtual = area.value; render();
+    void lerArquivoEmQuarentena(f);
   });
   rotuloArquivo.append(inputArquivo); acoes.append(rotuloArquivo);
   entrada.append(acoes);
@@ -73,6 +90,17 @@ function render() {
   const laudo = el('section', 'cartao laudo estado-' + resultado.estado);
   laudo.setAttribute('aria-live', 'polite');
   laudo.append(el('h2', null, '2 · Laudo'));
+  if (carregandoArquivo) {
+    laudo.setAttribute('aria-busy', 'true');
+    const skeleton = el('div', 'carregando-skeleton');
+    skeleton.setAttribute('role', 'status');
+    skeleton.append(el('p', 'carimbo', 'CARREGANDO ARQUIVO EM QUARENTENA…'));
+    skeleton.append(el('p', 'resumo', 'Lendo o arquivo neste aparelho, sem executar nada dele. O laudo aparece aqui assim que a leitura terminar.'));
+    laudo.append(skeleton);
+    grade.append(laudo);
+    app.append(grade);
+    return;
+  }
   laudo.append(el('p', 'carimbo', ROTULO[resultado.estado]));
   if (resultado.erro) laudo.append(el('p', 'erro', resultado.erro));
   laudo.append(el('p', 'resumo', `${resultado.resumo.total} item(ns) examinado(s) · ${resultado.resumo.confirmado} confirmado(s) · ${resultado.resumo.suspeito} suspeito(s) · ${resultado.resumo.limpo} limpo(s) · lista ${resultado.listaVersao} de ${resultado.listaAtualizadoEm}`));

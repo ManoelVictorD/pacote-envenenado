@@ -1,4 +1,4 @@
-# Matriz de testes
+# Matriz de testes (A65) — Pacote Envenenado
 
 | Camada | Como | Onde |
 |---|---|---|
@@ -14,6 +14,7 @@
 | Frescor | lista com validade de 30 dias; vencida falha | `scripts/check-frescor.mjs`, `frescor-dados.yml` |
 | Segurança CI | Gitleaks, TruffleHog, Trivy, Semgrep, CodeQL, zizmor, Socket, SBOM, dependency review, actions.lock | `.github/workflows/ci.yml` |
 | DAST/uptime/scorecard | ZAP semanal, uptime do Pages, Scorecard | workflows próprios |
-| Canário A49 | trava estrita; **vermelha honesta até plantio real** (sem URL inventada) | `canary-trava.yml` |
-| Visual/axe | 3 viewports olhados + axe no build local antes da publicação | registro no log de construção |
+| Canário A49 | plantado em 17/12/2026 no README e no THREAT-MODEL; trava confere presença sem acessar a URL | `canary-trava.yml` |
+| Visual/axe | regressão visual com baselines versionadas (desktop 1440×900, tablet 768×1024, mobile 390×844, pixelmatch, falha acima de 1%) + axe-core sem violação critical/serious + overflow zero + console silencioso | `scripts/visual-check.mjs`, `tests/visual/baselines/` (CI) |
+| Estados UI | carregando (leitura assíncrona de arquivo com skeleton/aria-busy), vazio (nenhuma dependência) e erro de leitura | `tests/estados-ui.test.js` + fluxo do console-check |
 | N/A justificado | HIL/firmware/backend: superfície inexistente (site estático + CLI local, sem servidor) | — |

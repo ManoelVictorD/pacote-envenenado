@@ -43,6 +43,9 @@ button,.botao-arquivo{font:inherit;cursor:pointer;border-radius:10px;padding:10p
 .roteiro li{margin:.45em 0}
 .erro{color:var(--alerta)}
 .rodape{border-top:2px dashed var(--borda);color:var(--muted);padding:20px;text-align:center}
-#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--veneno);color:#04120a;font-weight:700;padding:10px 18px;border-radius:999px;transition:transform .25s;max-width:92vw;text-align:center}
-#toast.mostrar{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);opacity:0;visibility:hidden;pointer-events:none;background:var(--veneno);color:#04120a;font-weight:700;padding:10px 18px;border-radius:999px;transition:transform .25s;max-width:92vw;text-align:center}
+#toast.mostrar{transform:translate(-50%,0);opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.carregando-skeleton .carimbo{color:var(--veneno);animation:carregando-pulso 1.2s ease-in-out infinite alternate}
+@keyframes carregando-pulso{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.carregando-skeleton .carimbo{animation:none}}
