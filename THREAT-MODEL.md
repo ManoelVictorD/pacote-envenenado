@@ -29,7 +29,7 @@ dependências dele) — ele nunca sai do aparelho/máquina.
 
 ## Canário (A49)
 
-- **Canary token (A49) plantado em 17/12/2026:** https://canarytokens.com/images/4kkghgsgjz84ekf6vqcuyph8l/submit.aspx —
+- **Canary token (A49) plantado em 17/12/2026:** https://4kkghgsgjz84ekf6vqcuyph8l.canarytokens.com/ —
   tripwire de detecção (web bug, memo conforme o repositório); se
   alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca
   acessada por nós; a trava `canary-trava` confere a presença aqui e
