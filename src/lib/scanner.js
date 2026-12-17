@@ -28,6 +28,10 @@ const PADROES_SCRIPT = [
   [/child_process|execSync|spawnSync|\bexec\s*\(/i, 'dispara comando do sistema no script de instalação'],
   [/https?:\/\//i, 'fala com endereço externo no script de instalação'],
   [/\.env|process\.env/i, 'lê variáveis de ambiente/segredos no script de instalação'],
+  [/\bnode\s+(-e|--eval)\b/i, 'executa código inline com node -e no script de instalação'],
+  [/\b(sh|bash|zsh)\s+\S+\.sh\b/i, 'executa script shell no script de instalação'],
+  [/\bpython3?\s+-c\b/i, 'executa código inline com python -c no script de instalação'],
+  [/powershell|pwsh|Invoke-Expression|\biex\b/i, 'executa PowerShell no script de instalação'],
 ];
 
 export function motivosHeuristicos(nome, versao, extras = {}) {
@@ -44,11 +48,15 @@ export function motivosHeuristicos(nome, versao, extras = {}) {
   }
   const v = String(versao ?? '');
   if (/^(git\+|github:|https?:)/i.test(v)) motivos.push('Dependência declarada por URL/git, fora do registro npm: sem integrity do registro para conferir.');
+  if (/^(file:|link:|workspace:|portal:|catalog:)/i.test(v)) motivos.push('Dependência declarada fora do registro npm (file/link/workspace/portal/catalog): confira a origem local antes de instalar.');
+  if (extras.alias) motivos.push(`Alias npm "${truncar(extras.alias)}" esconde o pacote real "${truncar(nome)}": o laudo classifica o pacote real, confira se o alias é intencional.`);
+  if (extras.via === 'overrides') motivos.push('Versão forçada por overrides/resolutions: confira quem impôs essa versão e por quê.');
   if (v === '*' || v === 'latest' || v === '') motivos.push('Versão aberta (*, latest ou vazia): a próxima instalação pode trazer qualquer código.');
   if (extras.resolved) {
     try {
-      const host = new URL(String(extras.resolved)).hostname;
-      if (host !== REGISTRO) motivos.push(`Lockfile resolve de fora do registro npm (${truncar(host)}).`);
+      const url = new URL(String(extras.resolved));
+      if (url.protocol !== 'https:') motivos.push('Lockfile resolve por HTTP sem TLS: o tarball pode ser trocado no caminho.');
+      if (url.hostname !== REGISTRO) motivos.push(`Lockfile resolve de fora do registro npm (${truncar(url.hostname)}).`);
     } catch { motivos.push('Campo "resolved" do lockfile não é uma URL válida.'); }
   }
   if (extras.hasInstallScript === true) motivos.push('Pacote declara script de instalação (hasInstallScript no lockfile): ele roda na sua máquina durante o npm install.');
@@ -61,14 +69,25 @@ export function motivosHeuristicos(nome, versao, extras = {}) {
   return motivos;
 }
 
+// Versão declarada que só pode resolver para uma versão exata:
+// "0.0.1", "=0.0.1", "v0.0.1" e, pela regra semver de 0.0.x,
+// "^0.0.1"/"~0.0.1" (faixa que contém só a própria versão).
+function versaoExata(versao) {
+  const v = String(versao ?? '').trim();
+  const m = v.match(/^[=v]?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/) || v.match(/^[~^](0\.0\.\d+)$/);
+  return m ? m[1] : null;
+}
+
 function classificar(nome, versao, extras) {
   const entrada = MALICIOSOS.find((m) => m.nome === nome);
   const motivos = motivosHeuristicos(nome, versao, extras);
-  if (entrada && entrada.versoes.includes(String(versao))) {
-    return { nome, versao: truncar(versao), veredito: 'confirmado', motivos: [entrada.efeito], advisory: entrada.advisory, fonte: entrada.fonte, fonteUrl: entrada.fonteUrl, publicadoEm: entrada.publicadoEm, oficial: entrada.oficial };
+  const exata = versaoExata(versao);
+  const identidade = { ...(extras.alias ? { alias: extras.alias } : {}), ...(extras.via ? { via: extras.via } : {}) };
+  if (entrada && exata && entrada.versoes.includes(exata)) {
+    return { nome, versao: truncar(versao), ...identidade, veredito: 'confirmado', motivos: [entrada.efeito, ...motivos.filter((m) => m.startsWith('Alias npm') || m.startsWith('Versão forçada'))], advisory: entrada.advisory, fonte: entrada.fonte, fonteUrl: entrada.fonteUrl, publicadoEm: entrada.publicadoEm, oficial: entrada.oficial };
   }
   if (entrada) motivos.unshift(`O nome consta na lista de maliciosos (${entrada.advisory}), mas a versão ${truncar(versao)} não é uma das versões sinalizadas (${entrada.versoes.join(', ')}). Trate como suspeito forte e não instale sem conferir o advisory.`);
-  return { nome, versao: truncar(versao), veredito: motivos.length ? 'suspeito' : 'limpo', motivos };
+  return { nome, versao: truncar(versao), ...identidade, veredito: motivos.length ? 'suspeito' : 'limpo', motivos };
 }
 
 function nomeDoCaminho(chave) {
@@ -76,38 +95,117 @@ function nomeDoCaminho(chave) {
   return partes[partes.length - 1] || chave;
 }
 
-export function extrairPacotes(doc) {
+// Alias npm: "x": "npm:@ferzey/baileys@0.0.1" instala o pacote real
+// @ferzey/baileys@0.0.1 com o nome local x. Classificar pelo alias é
+// falso-negativo (auditoria 17/12, achado 4.1): resolve-se o pacote
+// real (inclusive alias aninhado) e o alias fica registrado no laudo.
+export function resolverAliasNpm(spec) {
+  const m = String(spec ?? '').trim().match(/^npm:((?:@[^/@\s]+\/)?[^/@\s]+)(?:@(.+))?$/i);
+  if (!m) return null;
+  const versao = m[2] ?? '';
+  if (/^npm:/i.test(versao)) {
+    const interno = resolverAliasNpm(versao);
+    if (interno) return interno;
+  }
+  return { nome: m[1], versao };
+}
+
+// Chave de overrides/resolutions: "pkg", "pkg@^1.0.0", "@escopo/pkg@^1",
+// "**/pkg" (yarn) — o nome é o que vem antes do seletor de versão.
+function nomeChaveOverride(chave) {
+  const limpa = String(chave).replace(/^\*\*\//, '').replace(/^\.\//, '');
+  const m = limpa.match(/^(@[^/]+\/[^@]+|[^@]+)(?:@.*)?$/);
+  return m ? m[1] : limpa;
+}
+
+export function extrairPacotesComMeta(doc) {
   const achados = [];
   const vistos = new Set();
+  const meta = { truncado: false, ignorados: 0, profundidadeExcedida: false };
   const empurrar = (nome, versao, extras = {}) => {
-    if (!nome || typeof nome !== 'string' || nome.length > 214) return;
-    if (nome === '__proto__' || nome === 'constructor' || nome === 'prototype') return;
+    if (!nome || typeof nome !== 'string') return;
+    // Alias npm no valor: o pacote real é o alvo, nunca o nome local.
+    const alias = resolverAliasNpm(versao);
+    if (alias) {
+      empurrar(alias.nome, alias.versao, { ...extras, ...(nome !== alias.nome ? { alias: nome } : {}), via: extras.via ?? 'alias-npm' });
+      return;
+    }
+    if (nome.length > 214 || nome === '__proto__' || nome === 'constructor' || nome === 'prototype') { meta.ignorados += 1; return; }
     const chave = `${nome}@${versao}`;
-    if (vistos.has(chave) || achados.length >= LIMITES.pacotes) return;
+    if (vistos.has(chave)) return;
+    if (achados.length >= LIMITES.pacotes) { meta.truncado = true; meta.ignorados += 1; return; }
     vistos.add(chave);
     achados.push({ nome, versao: String(versao ?? ''), extras });
   };
-  if (!ehObjeto(doc)) return achados;
+  if (!ehObjeto(doc)) return { pacotes: achados, ...meta };
+  // Mapa de dependências declaradas (valores são specs, incl. alias npm).
+  const andarSpecs = (deps) => {
+    if (!ehObjeto(deps)) return;
+    for (const [nome, spec] of Object.entries(deps)) {
+      if (typeof spec === 'string') empurrar(nome, spec);
+    }
+  };
   // package-lock v2/v3: "packages" com chaves node_modules/...
+  // O nome real é info.name quando presente: entrada aliased mora em
+  // node_modules/<alias> com name do pacote real (achado 4.1).
   if (ehObjeto(doc.packages)) {
     for (const [chave, info] of Object.entries(doc.packages)) {
-      if (!chave || !ehObjeto(info)) continue;
-      empurrar(info.name && chave.includes('node_modules/') ? nomeDoCaminho(chave) : nomeDoCaminho(chave), info.version, { resolved: info.resolved, hasInstallScript: info.hasInstallScript });
+      if (!ehObjeto(info)) continue;
+      if (chave) {
+        const doCaminho = nomeDoCaminho(chave);
+        const real = typeof info.name === 'string' && info.name ? info.name : doCaminho;
+        empurrar(real, info.version, {
+          resolved: info.resolved, hasInstallScript: info.hasInstallScript,
+          ...(real !== doCaminho ? { alias: doCaminho, via: 'alias-npm' } : {}),
+        });
+      }
+      // Specs declaradas (raiz e transitivas) pegam alias cujo alvo
+      // nem entrou como entrada própria do lockfile.
+      andarSpecs(info.dependencies);
+      andarSpecs(info.optionalDependencies);
     }
   }
   // package-lock v1: "dependencies" aninhado (profundidade limitada).
+  // package.json: dependencies/devDependencies/peer/optional são specs.
   const andar = (deps, prof) => {
-    if (!ehObjeto(deps) || prof > LIMITES.profundidade) return;
+    if (!ehObjeto(deps)) return;
+    if (prof > LIMITES.profundidade) { meta.profundidadeExcedida = true; return; }
     for (const [nome, info] of Object.entries(deps)) {
       if (!ehObjeto(info)) { empurrar(nome, info); continue; }
-      empurrar(nome, info.version, { resolved: info.resolved, hasInstallScript: info.hasInstallScript });
+      const real = typeof info.name === 'string' && info.name ? info.name : nome;
+      empurrar(real, info.version, {
+        resolved: info.resolved, hasInstallScript: info.hasInstallScript,
+        ...(real !== nome ? { alias: nome, via: 'alias-npm' } : {}),
+      });
       andar(info.dependencies, prof + 1);
     }
   };
   andar(doc.dependencies, 0);
-  // package.json: dependencies/devDependencies/peer/optional + scripts.
   for (const campo of ['devDependencies', 'peerDependencies', 'optionalDependencies']) andar(doc[campo], 0);
-  return achados;
+  // overrides (npm), resolutions (yarn) e pnpm.overrides forçam versão
+  // de pacote que nem aparece como dependência direta: também entram
+  // no laudo, com a origem marcada (achado 4.1).
+  const andarOverrides = (obj, pai, prof) => {
+    if (!ehObjeto(obj)) return;
+    if (prof > LIMITES.profundidade) { meta.profundidadeExcedida = true; return; }
+    for (const [chave, valor] of Object.entries(obj)) {
+      const nome = chave === '.' ? pai : nomeChaveOverride(chave);
+      if (typeof valor === 'string') {
+        if (valor.startsWith('$')) continue; // referência à dependência direta, já varrida
+        if (nome) empurrar(nome, valor, { via: 'overrides' });
+      } else if (ehObjeto(valor)) {
+        andarOverrides(valor, nome, prof + 1);
+      }
+    }
+  };
+  andarOverrides(doc.overrides, null, 0);
+  andarOverrides(doc.resolutions, null, 0);
+  if (ehObjeto(doc.pnpm)) andarOverrides(doc.pnpm.overrides, null, 0);
+  return { pacotes: achados, ...meta };
+}
+
+export function extrairPacotes(doc) {
+  return extrairPacotesComMeta(doc).pacotes;
 }
 
 export function roteiroContencao(estado) {
@@ -134,7 +232,11 @@ export function roteiroContencao(estado) {
 
 export function analisar(texto, { agora = new Date() } = {}) {
   const bruto = String(texto ?? '');
-  const base = { listaVersao: LISTA_META.versao, listaAtualizadoEm: LISTA_META.atualizadoEm, analisadoEm: agora.toISOString() };
+  const vencida = listaVencida(agora);
+  const avisosBase = vencida
+    ? [`AVISO: a lista de maliciosos (versão ${LISTA_META.versao}, atualizada em ${LISTA_META.atualizadoEm}) passou da validade de ${LISTA_META.validadeDias} dias. Malicioso publicado depois dela não aparece neste laudo: atualize a ferramenta antes de confiar num resultado sem achado.`]
+    : [];
+  const base = { listaVersao: LISTA_META.versao, listaAtualizadoEm: LISTA_META.atualizadoEm, analisadoEm: agora.toISOString(), listaVencida: vencida, truncado: false, avisos: avisosBase, incompleto: vencida };
   if (new Blob([bruto]).size > LIMITES.bytes) {
     return { ...base, estado: 'erro', erro: `Arquivo grande demais para análise local segura (limite de ${LIMITES.bytes / 1_000_000} MB). Divida ou confira se é mesmo um package.json/package-lock.json.`, pacotes: [], resumo: { total: 0, confirmado: 0, suspeito: 0, limpo: 0 }, roteiro: [] };
   }
@@ -145,7 +247,13 @@ export function analisar(texto, { agora = new Date() } = {}) {
   if (!ehObjeto(doc)) {
     return { ...base, estado: 'erro', erro: 'O JSON lido não é um objeto de package.json/package-lock.json.', pacotes: [], resumo: { total: 0, confirmado: 0, suspeito: 0, limpo: 0 }, roteiro: [] };
   }
-  const brutos = extrairPacotes(doc);
+  const extracao = extrairPacotesComMeta(doc);
+  const brutos = extracao.pacotes;
+  const avisos = [...avisosBase];
+  if (extracao.truncado) avisos.push(`AVISO: análise truncada no limite de ${LIMITES.pacotes} pacotes (${extracao.ignorados} item(ns) fora do laudo). Pacote malicioso além do limite não foi examinado: este resultado NÃO é "limpo".`);
+  if (extracao.profundidadeExcedida) avisos.push(`AVISO: dependências aninhadas além da profundidade segura (${LIMITES.profundidade}) não foram examinadas por inteiro: este resultado NÃO é "limpo".`);
+  if (!extracao.truncado && extracao.ignorados > 0) avisos.push(`AVISO: ${extracao.ignorados} item(ns) com nome inválido/longo demais foram ignorados e não examinados.`);
+  const incompleto = avisos.length > 0;
   const scripts = ehObjeto(doc.scripts) ? doc.scripts : {};
   const pacotes = brutos.map((p) => classificar(p.nome, p.versao, p.extras));
   // Scripts do próprio projeto entram como item de laudo (não são pacote).
@@ -156,23 +264,36 @@ export function analisar(texto, { agora = new Date() } = {}) {
   const resumo = { total: pacotes.length, confirmado: 0, suspeito: 0, limpo: 0 };
   for (const p of pacotes) resumo[p.veredito] += 1;
   const estado = resumo.confirmado ? 'confirmado' : resumo.suspeito ? 'suspeito' : 'limpo';
-  return { ...base, estado, erro: null, pacotes, resumo, roteiro: roteiroContencao(estado), truncado: brutos.length >= LIMITES.pacotes };
+  const roteiro = incompleto && estado === 'limpo'
+    ? ['Análise incompleta (ver avisos): não trate este resultado como liberação.', ...roteiroContencao(estado)]
+    : roteiroContencao(estado);
+  return { ...base, estado, erro: null, pacotes, resumo, roteiro, truncado: extracao.truncado, avisos, incompleto };
+}
+
+// Nome/motivo vêm do arquivo hostil: newline, controle, bidi e marcação
+// markdown são neutralizados para o laudo não ser forjável (achado 4.3).
+export function textoSeguroLaudo(v) {
+  return String(v ?? '')
+    .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ')
+    .replace(/([\\`*_\[\]()#>|])/g, '\\$1');
 }
 
 export function laudoMarkdown(r) {
   const linhas = [
     '# Laudo de quarentena — Pacote Envenenado', '',
-    `- Estado: **${r.estado.toUpperCase()}**`,
+    `- Estado: **${r.estado.toUpperCase()}${r.incompleto ? ' (ANÁLISE INCOMPLETA — ver avisos)' : ''}**`,
     `- Analisado em: ${r.analisadoEm}`,
     `- Lista de maliciosos: versão ${r.listaVersao} (atualizada em ${r.listaAtualizadoEm})`,
     `- Pacotes: ${r.resumo.total} no total, ${r.resumo.confirmado} confirmado(s), ${r.resumo.suspeito} suspeito(s), ${r.resumo.limpo} limpo(s)`, '',
   ];
-  if (r.erro) linhas.push(`Erro de leitura: ${r.erro}`, '');
+  for (const aviso of r.avisos ?? []) linhas.push(`> ${textoSeguroLaudo(aviso)}`, '');
+  if (r.erro) linhas.push(`Erro de leitura: ${textoSeguroLaudo(r.erro)}`, '');
   for (const p of r.pacotes.filter((x) => x.veredito !== 'limpo')) {
-    linhas.push(`## ${p.veredito.toUpperCase()} — ${p.nome}@${p.versao}`, '');
-    for (const m of p.motivos) linhas.push(`- ${m}`);
-    if (p.advisory) linhas.push(`- Advisory: ${p.advisory} (${p.fonte}, ${p.publicadoEm}) — ${p.fonteUrl}`);
-    if (p.oficial) linhas.push(`- Biblioteca oficial de referência: ${p.oficial}`);
+    linhas.push(`## ${p.veredito.toUpperCase()} — ${textoSeguroLaudo(p.nome)}@${textoSeguroLaudo(p.versao)}`, '');
+    if (p.alias) linhas.push(`- Declarado com o alias npm "${textoSeguroLaudo(p.alias)}"; o pacote real classificado é o do título.`);
+    for (const m of p.motivos) linhas.push(`- ${textoSeguroLaudo(m)}`);
+    if (p.advisory) linhas.push(`- Advisory: ${textoSeguroLaudo(p.advisory)} (${textoSeguroLaudo(p.fonte)}, ${textoSeguroLaudo(p.publicadoEm)}) — ${textoSeguroLaudo(p.fonteUrl)}`);
+    if (p.oficial) linhas.push(`- Biblioteca oficial de referência: ${textoSeguroLaudo(p.oficial)}`);
     linhas.push('');
   }
   linhas.push('## Roteiro', '', ...r.roteiro.map((passo, i) => `${i + 1}. ${passo}`), '',

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 — 2026-12-17
+- Correções da auditoria quíntupla (passadas 3/4): alias npm
+  (`"x": "npm:@ferzey/baileys@0.0.1"`), `info.name` do lockfile e
+  overrides/resolutions/pnpm.overrides são lidos e classificados pelo
+  pacote real; lista vencida e truncamento avisam na UI, no laudo e na
+  CLI (exit 1, nunca "limpo" silencioso); arquivo gigante é recusado
+  pelo tamanho antes da leitura; renderização com teto; laudo
+  markdown neutraliza nome hostil. Regressões nomeadas.
+
 ## 1.0.0 — 2026-12-17
 - Lançamento: laudo de quarentena local (página + CLI) para `package.json` e
   `package-lock.json`, lista de maliciosos confirmados `2026.12.17` (6 pacotes

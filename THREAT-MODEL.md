@@ -12,7 +12,7 @@ dependências dele) — ele nunca sai do aparelho/máquina.
 | Poluição de protótipo | chave `__proto__`/`constructor` | nomes bloqueados, `Set`/`Map` implícito, sem merge | teste dedicado |
 | DoS por arquivo gigante/profundo | MBs de JSON, aninhamento extremo | limites 5 MB / 20 mil pacotes / profundidade 40 | testes de erro e profundidade |
 | Falso confirmado difama pacote | heurística tratada como fato | confirmado só com advisory+versão exata; versão fora da lista = suspeito | testes de classificação |
-| Falso limpo dá segurança indevida | lista desatualizada | lista versionada com data/validade 30d; workflow de frescor falha vencida; texto "não é garantia" | `check:frescor` + teste `listaVencida` |
+| Falso limpo dá segurança indevida | lista desatualizada | lista versionada com data/validade 30d; workflow de frescor falha vencida; lista vencida/truncamento avisam UI+laudo+CLI com exit 1 (nunca limpo silencioso); alias npm/overrides classificados pelo pacote real; texto "não é garantia" | `check:frescor` + teste `listaVencida` |
 | Vazamento do lockfile | envio/telemetria | nenhum fetch de dado; CSP `connect-src 'self'`; auditoria só com hash | console-check + revisão |
 | Supply chain do próprio repo | dependência/Actions comprometida | lockfile, Actions por SHA + `actions.lock`, Dependabot cooldown 7d, Socket Firewall, Gitleaks/TruffleHog/Trivy/Semgrep/CodeQL | CI bloqueante |
 | Segredo no histórico | commit acidental | Gitleaks com `[extend] useDefault=true`, TruffleHog, secret scanning + push protection | CI + settings |

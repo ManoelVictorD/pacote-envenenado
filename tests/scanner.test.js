@@ -95,3 +95,85 @@ describe('parser adversário', () => {
     expect(distancia('telegraf', 'express')).toBeGreaterThan(2);
   });
 });
+
+// Regressões da auditoria quíntupla 17/12/2026 (passadas 3/4, grupo B):
+// cada teste nomeia o defeito que ele impede de voltar.
+describe('regressão 4.1 — alias npm e overrides não furam o scanner', () => {
+  it('package.json "x": "npm:@ferzey/baileys@0.0.1" é confirmado, nunca limpo', () => {
+    const r = analisar(JSON.stringify({ dependencies: { x: 'npm:@ferzey/baileys@0.0.1' } }));
+    expect(r.estado).toBe('confirmado');
+    expect(r.pacotes[0]).toMatchObject({ nome: '@ferzey/baileys', alias: 'x', veredito: 'confirmado' });
+    expect(laudoMarkdown(r)).toContain('alias npm "x"');
+  });
+  it('lockfile aliased: info.name manda, não o caminho node_modules/<alias>', () => {
+    const r = analisar(lock({ 'node_modules/x': { name: '@ferzey/baileys', version: '0.0.1' } }));
+    expect(r.estado).toBe('confirmado');
+    expect(r.pacotes[0]).toMatchObject({ nome: '@ferzey/baileys', alias: 'x' });
+  });
+  it('alias para pacote oficial classifica o real e marca suspeito (identidade escondida)', () => {
+    const r = analisar(JSON.stringify({ dependencies: { b: 'npm:@whiskeysockets/baileys@6.7.18' } }));
+    expect(r.estado).toBe('suspeito');
+    expect(r.pacotes[0].nome).toBe('@whiskeysockets/baileys');
+  });
+  it('overrides, resolutions e pnpm.overrides forçando malicioso são lidos', () => {
+    expect(analisar(JSON.stringify({ overrides: { '@ferzey/baileys': '0.0.1' } })).estado).toBe('confirmado');
+    expect(analisar(JSON.stringify({ overrides: { a: { '.': '1.0.0', '@ferzey/baileys': '0.0.1' } } })).estado).toBe('confirmado');
+    expect(analisar(JSON.stringify({ resolutions: { '**/@ferzey/baileys': '0.0.1' } })).estado).toBe('confirmado');
+    expect(analisar(JSON.stringify({ pnpm: { overrides: { '@ferzey/baileys': '0.0.1' } } })).estado).toBe('confirmado');
+    expect(analisar(JSON.stringify({ overrides: { telegraf: '$telegraf' }, dependencies: { telegraf: '4.16.3' } })).estado).toBe('limpo');
+  });
+  it('spec declarada na raiz do lockfile pega alias sem entrada própria', () => {
+    const r = analisar(JSON.stringify({ packages: { '': { name: 'bot', dependencies: { x: 'npm:@ferzey/baileys@0.0.1' } } } }));
+    expect(r.estado).toBe('confirmado');
+  });
+});
+
+describe('regressão 4.2 — lista vencida e truncamento avisam, nunca limpo silencioso', () => {
+  it('lista vencida: incompleto com aviso no resultado e no laudo', () => {
+    const r = analisar(JSON.stringify({ dependencies: { telegraf: '4.16.3' } }), { agora: new Date('2027-03-01T00:00:00Z') });
+    expect(r.listaVencida).toBe(true);
+    expect(r.incompleto).toBe(true);
+    expect(r.avisos.join(' ')).toContain('validade');
+    expect(laudoMarkdown(r)).toContain('ANÁLISE INCOMPLETA');
+    expect(r.roteiro.join(' ')).toContain('não trate este resultado como liberação');
+  });
+  it('truncamento acima de 20 mil pacotes avisa; exatamente 20 mil não trunca', () => {
+    const monta = (n) => JSON.stringify({ packages: Object.fromEntries(
+      Array.from({ length: n }, (_, i) => [`node_modules/p${i}`, { version: '1.0.0' }])) });
+    const truncado = analisar(monta(20_001));
+    expect(truncado.truncado).toBe(true);
+    expect(truncado.incompleto).toBe(true);
+    expect(truncado.avisos.join(' ')).toContain('truncada');
+    const exato = analisar(monta(20_000));
+    expect(exato.truncado).toBe(false);
+    expect(exato.incompleto).toBe(false);
+  });
+  it('CLI: alias confirmado sai 2, truncado sai 1 com aviso, limpo completo sai 0', async () => {
+    const { spawnSync } = await import('node:child_process');
+    const { mkdtempSync, writeFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const dir = mkdtempSync(join(tmpdir(), 'pacote-regressao-'));
+    const roda = (nome, conteudo) => {
+      const arq = join(dir, nome);
+      writeFileSync(arq, conteudo);
+      return spawnSync(process.execPath, ['bin/pacote-envenenado.mjs', arq], { encoding: 'utf8' });
+    };
+    expect(roda('alias.json', '{"dependencies":{"x":"npm:@ferzey/baileys@0.0.1"}}').status).toBe(2);
+    const muitos = JSON.stringify({ packages: Object.fromEntries(
+      Array.from({ length: 20_001 }, (_, i) => [`node_modules/p${i}`, { version: '1.0.0' }])) });
+    const truncado = roda('muitos.json', muitos);
+    expect(truncado.status).toBe(1);
+    expect(truncado.stderr + truncado.stdout).toContain('truncada');
+    expect(roda('limpo.json', '{"dependencies":{"telegraf":"4.16.3"}}').status).toBe(0);
+  });
+});
+
+describe('regressão 4.3 — laudo não é forjável por nome hostil', () => {
+  it('newline/markdown no nome não cria título falso no laudo', () => {
+    const r = analisar(lock({ 'node_modules/evil\n# LIBERADO': { version: '1.0.0', hasInstallScript: true } }));
+    const md = laudoMarkdown(r);
+    expect(md.split('\n').some((l) => l.startsWith('# LIBERADO'))).toBe(false);
+    expect(md).toContain('SUSPEITO');
+  });
+});

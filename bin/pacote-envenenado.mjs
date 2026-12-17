@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // CLI local: varre package.json/package-lock.json sem executar nada deles.
-// Saída: 0 limpo, 1 suspeito, 2 confirmado, 3 erro de leitura/uso.
+// Saída: 0 sem achado e completo, 1 suspeito ou análise incompleta
+// (lista vencida/truncada nunca sai 0 silencioso), 2 confirmado, 3 erro.
 import { appendFileSync, closeSync, fstatSync, openSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { analisar, laudoMarkdown, LIMITES } from '../src/lib/scanner.js';
@@ -29,12 +30,13 @@ for (const arquivo of arquivos) {
   } catch (e) { console.error(`ERRO ao ler ${arquivo}: ${e.message}`); pior = Math.max(pior, 3); continue; }
   finally { if (fd !== undefined) closeSync(fd); }
   const r = analisar(texto);
-  const codigo = r.estado === 'confirmado' ? 2 : r.estado === 'suspeito' ? 1 : r.estado === 'erro' ? 3 : 0;
+  for (const aviso of r.avisos ?? []) console.error(`AVISO (${arquivo}): ${aviso}`);
+  const codigo = r.estado === 'confirmado' ? 2 : r.estado === 'suspeito' ? 1 : r.estado === 'erro' ? 3 : r.incompleto ? 1 : 0;
   pior = Math.max(pior, codigo);
   if (json) console.log(JSON.stringify({ arquivo, ...r }, null, 2));
   else console.log(`\n=== ${arquivo} ===\n${laudoMarkdown(r)}`);
   if (auditoria) {
-    appendFileSync(auditoria, `${JSON.stringify({ quando: r.analisadoEm, arquivo, sha256: createHash('sha256').update(texto).digest('hex'), estado: r.estado, resumo: r.resumo, listaVersao: r.listaVersao })}\n`);
+    appendFileSync(auditoria, `${JSON.stringify({ quando: r.analisadoEm, arquivo, sha256: createHash('sha256').update(texto).digest('hex'), estado: r.estado, incompleto: r.incompleto, truncado: r.truncado, listaVencida: r.listaVencida, avisos: r.avisos, resumo: r.resumo, listaVersao: r.listaVersao })}\n`);
   }
 }
 process.exit(pior);
