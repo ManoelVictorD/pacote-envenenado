@@ -24,3 +24,10 @@ invalida o veredito afetado e exige re-QA.
 
 GAPs nomeados estão na matriz de testes (`docs/MATRIZ-TESTES.md`) —
 GAP não é conformidade e nenhum PASSA acima os esconde.
+
+## Revisão visual 17/12/2026 (correções passadas 3/4)
+Baselines regeneradas após o texto da CLI passar a explicar exit 1 em
+análise incompleta (altura tablet 4371→4396, mobile 7427→7477; desktop
+0,078% de pixels). Screenshot mobile conferido visualmente: sem
+sobreposição, sem corte, texto dentro dos cards. Gate visual local
+verde nos 3 viewports (axe 0 critical/serious, overflow 0).
