@@ -93,7 +93,7 @@ try {
     const quarentena = await page.getByText('QUARENTENA — PACOTE ENVENENADO').count();
     await page.getByRole('button', { name: 'Exemplo limpo' }).click();
     await page.waitForTimeout(500);
-    const liberado = await page.getByText('LIBERADO', { exact: true }).count();
+    const liberado = await page.getByText('SEM ACHADO NA LISTA — NÃO É GARANTIA', { exact: true }).count();
     await page.getByRole('button', { name: 'Exemplo suspeito' }).click();
     await page.waitForTimeout(500);
     const suspeito = await page.getByText('SUSPEITO — NÃO INSTALE AINDA').count();

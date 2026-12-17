@@ -3,6 +3,6 @@
     "src",
     "index.html"
   ],
-  "maxBytes": 35382,
-  "nota": "medido 30767 bytes em 17/12/2026 +15% ratchet; meta: reduzir"
+  "maxBytes": 46462,
+  "nota": "medido 40401 bytes em 17/12/2026 apos correcoes alias/overrides/avisos (auditoria) +15% ratchet; meta: reduzir"
 }
