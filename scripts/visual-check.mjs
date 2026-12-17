@@ -45,7 +45,7 @@ function servir() {
     const distRaiz = resolve(dist);
     const relLimpo = caminho === '/' ? '/index.html' : (caminho.startsWith('/') ? caminho : `/${caminho}`);
     const arquivo = resolve(distRaiz, `.${relLimpo}`);
-    if (arquivo !== distRaiz && !arquivo.startsWith(distRaiz + sep)) {
+    if (!arquivo.startsWith(distRaiz + sep)) {
       res.writeHead(404); res.end('não encontrado'); return;
     }
     let fd;
