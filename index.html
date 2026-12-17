@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pacote Envenenado — laudo de quarentena do seu package-lock</title>
+<meta name="description" content="Varre package.json e package-lock.json contra maliciosos confirmados com advisory (forks trojanizados de Baileys/WhatsApp e pacote MCP MAL-2026-21794), separa heurística de confirmação e entrega roteiro de contenção em pt-BR. Tudo local, sem executar o pacote.">
+<meta name="theme-color" content="#04120a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<script src="./frame-buster.js"></script>
+<link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+<header class="topo"><div class="interno">
+<a class="marca" href="./">Pacote Envenenado<small>laudo de quarentena · veredito por pacote</small></a>
+<span class="selo">100% local · nada é executado · nada sai do aparelho</span>
+</div></header>
+<main id="app"><noscript><p class="erro">O Pacote Envenenado precisa de JavaScript — todo o processamento é local, no seu aparelho. Pela linha de comando: node bin/pacote-envenenado.mjs package-lock.json</p></noscript></main>
+<footer class="rodape"><p>Pacote Envenenado — confirmado só com advisory citado; suspeito é heurística para pausar e conferir. Lista versionada com data e validade; ausência na lista não é garantia absoluta.</p></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

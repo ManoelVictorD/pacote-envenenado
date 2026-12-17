@@ -1,0 +1,14 @@
+{
+  "itens": [
+    {
+      "nome": "lista-maliciosos",
+      "fonte": "OSV/OpenSSF + O3 Security, advisories dez/2026 em src/lib/maliciosos.js",
+      "atualizado_em": "2026-12-17",
+      "validadeDias": 30,
+      "contemEm": {
+        "arquivo": "src/lib/maliciosos.js",
+        "trecho": "atualizadoEm: '2026-12-17'"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "paths": [
+    "src",
+    "index.html"
+  ],
+  "maxBytes": 35382,
+  "nota": "medido 30767 bytes em 17/12/2026 +15% ratchet; meta: reduzir"
+}

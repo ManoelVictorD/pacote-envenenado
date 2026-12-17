@@ -1,0 +1,34 @@
+{
+  "description": "Laudo de quarentena local: varre package.json/package-lock.json contra maliciosos confirmados com advisory (forks trojanizados de Baileys/WhatsApp e MCP MAL-2026-21794), separa heurística de confirmação e entrega roteiro de contenção em pt-BR, sem executar o pacote.",
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "^27.4.0",
+    "playwright-core": "^1.55.0",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "name": "pacote-envenenado",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "console-check": "node scripts/console-check.mjs",
+    "dev": "vite",
+    "fuzz": "node scripts/fuzz.mjs",
+    "lint": "node --check src/main.js && node --check src/lib/scanner.js && node --check src/lib/maliciosos.js && node --check bin/pacote-envenenado.mjs && node --check scripts/console-check.mjs && node --check scripts/fuzz.mjs && node --check scripts/zap-check.mjs && node --check scripts/serve.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "mutation": "node scripts/mutation-check.mjs",
+    "perf-budget": "node scripts/perf-budget.mjs",
+    "check:frescor": "node scripts/check-frescor.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "bin": {
+    "pacote-envenenado": "bin/pacote-envenenado.mjs"
+  }
+}
