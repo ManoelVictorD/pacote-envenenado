@@ -14,6 +14,10 @@ arrependimento: varre `package.json` e `package-lock.json` contra uma lista
 versionada de maliciosos **confirmados com advisory**, separa heurística de
 confirmação e entrega o laudo de quarentena em pt-BR, com roteiro de contenção.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual/baselines/desktop-1440x900.png)
+
 ## Como usar
 
 **Na página (testável):** cole ou arraste o `package.json`/`package-lock.json`.
