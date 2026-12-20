@@ -1,1 +1,76 @@
-{"background_color": "#04120a", "description": "Laudo de quarentena local: varre package.json/package-lock.json contra maliciosos confirmados com advisory (forks trojanizados de Baileys/WhatsApp e MCP MAL-2026-21794), separa heurística de confirmação e entrega roteiro de contenção em pt-BR, sem executar o pacote.", "display": "standalone", "icons": [{"purpose": "any", "sizes": "192x192", "src": "icons/icon-192.png", "type": "image/png"}, {"purpose": "any", "sizes": "512x512", "src": "icons/icon-512.png", "type": "image/png"}, {"purpose": "maskable", "sizes": "512x512", "src": "icons/maskable-512.png", "type": "image/png"}], "lang": "pt-BR", "name": "Pacote Envenenado", "orientation": "portrait", "scope": "./", "short_name": "Quarentena", "start_url": "./", "theme_color": "#04120a"}
+{
+  "background_color": "#04120a",
+  "description": "Laudo de quarentena local: varre package.json/package-lock.json contra maliciosos confirmados com advisory (forks trojanizados de Baileys/WhatsApp e MCP MAL-2026-21794), separa heurística de confirmação e entrega roteiro de contenção em pt-BR, sem executar o pacote.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Pacote Envenenado",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Quarentena",
+  "start_url": "./",
+  "theme_color": "#04120a",
+  "shortcuts": [
+    {
+      "name": "Analisar arquivo em quarentena",
+      "short_name": "Analisar",
+      "description": "Colar o package.json ou o lock para varredura local",
+      "url": "./#arquivo",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Abrir a quarentena",
+      "short_name": "Quarentena",
+      "description": "Ver a lista de maliciosos confirmados",
+      "url": "./",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/desktop.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Tela principal no computador"
+    },
+    {
+      "src": "screenshots/celular.jpg",
+      "sizes": "390x844",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Tela principal no celular"
+    }
+  ]
+}

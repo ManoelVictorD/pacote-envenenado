@@ -3,7 +3,7 @@
 // visita; cache so reserva offline), asset com hash cache-first, resto
 // sem cache. isShell exato por caminho relativo ao scope: './' virando
 // '' fazia endsWith('') sempre verdadeiro (quintupla 17/12).
-const CACHE_NAME = 'pacote-envenenado-v2';
+const CACHE_NAME = 'pacote-envenenado-v3';
 const SHELL = [
   './',
   './index.html',
