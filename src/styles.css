@@ -49,3 +49,15 @@ button,.botao-arquivo{font:inherit;cursor:pointer;border-radius:10px;padding:10p
 .carregando-skeleton .carimbo{color:var(--veneno);animation:carregando-pulso 1.2s ease-in-out infinite alternate}
 @keyframes carregando-pulso{from{opacity:.55}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.carregando-skeleton .carimbo{animation:none}}
+
+/* CLS AUD-04 2026-12-21: #app nasce vazio e o laudo empurrava o
+   rodape; reserva da altura final so antes da 1a renderizacao. */
+#app:not(:has(.hero)){min-height:3245px}
+@media(max-width:1100px){#app:not(:has(.hero)){min-height:3577px}}
+@media(max-width:950px){#app:not(:has(.hero)){min-height:3978px}}
+@media(max-width:860px){#app:not(:has(.hero)){min-height:4326px}}
+@media(max-width:720px){#app:not(:has(.hero)){min-height:4576px}}
+@media(max-width:660px){#app:not(:has(.hero)){min-height:4998px}}
+@media(max-width:580px){#app:not(:has(.hero)){min-height:6439px}}
+@media(max-width:450px){#app:not(:has(.hero)){min-height:7113px}}
+@media(max-width:340px){#app:not(:has(.hero)){min-height:8733px}}
