@@ -24,7 +24,7 @@ const CONFIG = {
     "tests/elevacao-guard.test.js"
   ],
   "mutants": [
-    ["src/lib/scanner.js", "entrada.versoes.includes(String(versao))", "true", "qualquer versão do nome vira confirmado"],
+    ["src/lib/scanner.js", "entrada.versoes.includes(exata)", "true", "qualquer versão do nome vira confirmado"],
     ["src/lib/scanner.js", "resumo.confirmado ? 'confirmado'", "resumo.confirmado ? 'limpo'", "confirmado rebaixado para limpo"],
     ["src/lib/scanner.js", "distancia(n, oficial) <= 2", "distancia(n, oficial) <= 0", "typosquat nunca dispara"]
   ]
