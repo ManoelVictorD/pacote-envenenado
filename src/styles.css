@@ -61,3 +61,37 @@ button,.botao-arquivo{font:inherit;cursor:pointer;border-radius:10px;padding:10p
 @media(max-width:580px){#app:not(:has(.hero)){min-height:6439px}}
 @media(max-width:450px){#app:not(:has(.hero)){min-height:7113px}}
 @media(max-width:340px){#app:not(:has(.hero)){min-height:8733px}}
+
+/* Cores forcadas (ESP-16, 2026-12-23): confirmado, suspeito, limpo e erro se distinguem pelo carimbo com borda, nao so pela cor.
+   A paleta autoral sai e entram cores do sistema; estado e foco
+   nunca dependem so de cor ou sombra, e o ajuste de cor forcada
+   nunca e desligado. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; text-decoration: underline; }
+  button, [role="button"] { background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  button:disabled, [aria-disabled="true"] { color: GrayText;
+    border-color: GrayText; }
+  input, select, textarea { background: Field; color: FieldText;
+    border: 1px solid ButtonText; }
+  input[type="checkbox"], input[type="radio"], input[type="range"] {
+    accent-color: Highlight; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  [aria-selected="true"], [aria-pressed="true"], [aria-current] {
+    outline: 2px solid Highlight; outline-offset: 1px; }
+  .skip-link { background: Canvas; color: LinkText;
+    border: 2px solid Highlight; }
+  ::selection { background: Highlight; color: HighlightText; }
+  mark { background: Highlight; color: HighlightText; }
+  .selo, .selos { border: 1px solid CanvasText; }
+  .veredito, .conhecidos li { background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; box-shadow: none; }
+  .estado-confirmado .carimbo { border: 3px double Highlight;
+    text-decoration: underline; }
+  .estado-suspeito .carimbo { border: 2px dashed Highlight; }
+  .estado-limpo .carimbo { border: 1px solid CanvasText; }
+  .estado-erro .carimbo { border: 2px solid Highlight; }
+  .erro { border: 2px solid Highlight; text-decoration: underline; }
+  .carregando-skeleton .carimbo { border: 1px dashed GrayText; }
+}

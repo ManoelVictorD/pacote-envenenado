@@ -37,3 +37,6 @@ em cada linha; departamento sem superfície é N/A justificado, nunca pulado.
 
 Canário A49: presente em README.md e THREAT-MODEL.md, conferido por leitura
 de arquivo; URL nunca acessada.
+
+
+- Operação e incidente (ESP-20): procedimento em `docs/RUNBOOK.md`, com sintomas, diagnóstico, mitigação, rollback e taxa de queima do orçamento de erro.
