@@ -90,13 +90,13 @@ try {
     console.error('FALHOU: o app não montou (hero ausente) — o check não vale.');
     process.exitCode = 2;
   } else {
-    const quarentena = await page.getByText('QUARENTENA — PACOTE ENVENENADO').count();
+    const quarentena = await page.getByText('QUARENTENA, PACOTE ENVENENADO').count();
     await page.getByRole('button', { name: 'Exemplo limpo' }).click();
     await page.waitForTimeout(500);
-    const liberado = await page.getByText('SEM ACHADO NA LISTA — NÃO É GARANTIA', { exact: true }).count();
+    const liberado = await page.getByText('SEM ACHADO NA LISTA, NÃO É GARANTIA', { exact: true }).count();
     await page.getByRole('button', { name: 'Exemplo suspeito' }).click();
     await page.waitForTimeout(500);
-    const suspeito = await page.getByText('SUSPEITO — NÃO INSTALE AINDA').count();
+    const suspeito = await page.getByText('SUSPEITO, NÃO INSTALE AINDA').count();
     await page.locator('#arquivo').fill('{quebrado');
     await page.getByRole('button', { name: 'Analisar agora' }).click();
     await page.waitForTimeout(500);
