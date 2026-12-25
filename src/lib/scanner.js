@@ -284,8 +284,8 @@ export function textoSeguroLaudo(v) {
 
 export function laudoMarkdown(r) {
   const linhas = [
-    '# Laudo de quarentena — Pacote Envenenado', '',
-    `- Estado: **${r.estado.toUpperCase()}${r.incompleto ? ' (ANÁLISE INCOMPLETA — ver avisos)' : ''}**`,
+    '# Laudo de quarentena, Pacote Envenenado', '',
+    `- Estado: **${r.estado.toUpperCase()}${r.incompleto ? ' (ANÁLISE INCOMPLETA, ver avisos)' : ''}**`,
     `- Analisado em: ${r.analisadoEm}`,
     `- Lista de maliciosos: versão ${r.listaVersao} (atualizada em ${r.listaAtualizadoEm})`,
     `- Pacotes: ${r.resumo.total} no total, ${r.resumo.confirmado} confirmado(s), ${r.resumo.suspeito} suspeito(s), ${r.resumo.limpo} limpo(s)`, '',
@@ -293,10 +293,10 @@ export function laudoMarkdown(r) {
   for (const aviso of r.avisos ?? []) linhas.push(`> ${textoSeguroLaudo(aviso)}`, '');
   if (r.erro) linhas.push(`Erro de leitura: ${textoSeguroLaudo(r.erro)}`, '');
   for (const p of r.pacotes.filter((x) => x.veredito !== 'limpo')) {
-    linhas.push(`## ${p.veredito.toUpperCase()} — ${textoSeguroLaudo(p.nome)}@${textoSeguroLaudo(p.versao)}`, '');
+    linhas.push(`## ${p.veredito.toUpperCase()}, ${textoSeguroLaudo(p.nome)}@${textoSeguroLaudo(p.versao)}`, '');
     if (p.alias) linhas.push(`- Declarado com o alias npm "${textoSeguroLaudo(p.alias)}"; o pacote real classificado é o do título.`);
     for (const m of p.motivos) linhas.push(`- ${textoSeguroLaudo(m)}`);
-    if (p.advisory) linhas.push(`- Advisory: ${textoSeguroLaudo(p.advisory)} (${textoSeguroLaudo(p.fonte)}, ${textoSeguroLaudo(p.publicadoEm)}) — ${textoSeguroLaudo(p.fonteUrl)}`);
+    if (p.advisory) linhas.push(`- Advisory: ${textoSeguroLaudo(p.advisory)} (${textoSeguroLaudo(p.fonte)}, ${textoSeguroLaudo(p.publicadoEm)}), ${textoSeguroLaudo(p.fonteUrl)}`);
     if (p.oficial) linhas.push(`- Biblioteca oficial de referência: ${textoSeguroLaudo(p.oficial)}`);
     linhas.push('');
   }
