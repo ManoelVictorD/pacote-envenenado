@@ -48,3 +48,17 @@ Veredito ESP-01: PASSA nesta passada, amarrado ao HEAD base `2f2fa65d2997a6da84c
 ## ESP-01 Produto, passada de 29/12/2026
 
 Base relida no remoto antes da edição: `6d9d69a201b6` (`6d9d69a201b65e83a17df830420d1ce53b664ce8`). Aplicado em `docs/PRODUTO.md`, preservando tudo o que existia: teste de porta falsa com funcionalidade candidata específica deste produto, ponto de entrada honesto, hipótese e limiar de decisão definidos antes da exposição, registro do resultado declarado como não executado até a janela rodar e retirada da porta ao fim da janela; e sensibilidade de preço de Van Westendorp com conceito precificado e unidade de cobrança declarados antes da coleta, perfil e amostra alvo como estimativa, as quatro perguntas abertas, critério para resposta inválida fora das curvas, curvas acumuladas e faixa aceitável entre o ponto de barateza marginal e o ponto de encarecimento marginal, com ponto de indiferença e ponto ótimo somente como referência de percepção e decisão cruzada com custo, margem e teste real de compra. Nenhum número, demanda, amostra ou preço inventado como fato; estimativa declarada como estimativa e coleta não executada registrada como tal. Vereditos existentes das demais disciplinas preservados sem alteração.
+
+## Passada ESP-08 a ESP-14 de 2026-12-30 (13:30, frente A, práticas A196)
+
+Base relida no remoto antes da edição: `6d49cbd2d812d79e65b744619a0292fa800453d2`. ESP-10 PASSA em `docs/SLO.md`, queima em janelas longa e curta da
+página do laudo. ESP-12 PASSA em `SECURITY.md` com causa raiz do
+alerta CodeQL corrigido em `scripts/format-check.mjs`, varredura de
+semelhantes e mudança de processo. ESP-13 PASSA em `PRIVACY.md`
+sobre o lockfile colado e o laudo exportado após a contenção.
+ESP-14 PASSA em `tests/pares-a196.test.js`, pares de nome, versão e
+sinais extras. ESP-08 N/A: sem aplicativo desktop para macOS.
+ESP-09 N/A: sem dispositivo próprio, o produto lê lockfile.
+ESP-11 N/A: página estática sem rota que mude estado, buscado no
+código.
+Sem declaração de conformidade integral da frota.
