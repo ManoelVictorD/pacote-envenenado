@@ -62,3 +62,25 @@ ESP-09 N/A: sem dispositivo próprio, o produto lê lockfile.
 ESP-11 N/A: página estática sem rota que mude estado, buscado no
 código.
 Sem declaração de conformidade integral da frota.
+
+## ESP-15 a ESP-21 (2026-12-31)
+
+O estrago aqui e silencioso: o pacote trojanizado sobe, o bot
+funciona e a sessao ja pertence a outro. O laudo de quarentena do
+package-lock existe para enxergar isso antes da instalacao. Matriz:
+
+| Pratica | Veredito | Evidencia |
+| --- | --- | --- |
+| ESP-15 imagem responsiva | N/A | busca por img, picture, fundo raster e new Image sem imagem de conteudo; raster e icone e captura de manifesto |
+| ESP-16 titulo por vista | PASSA | index.html intitula o laudo de quarentena do lockfile; tela unica de analise |
+| ESP-17 excecao nao ignorada | PASSA | caminho ilegivel do servidor de conferencia justificado; service worker idem; check-links idem |
+| ESP-18 ambiente documentado | PASSA | .env.example novo e protecao de .env acrescentada ao .gitignore |
+| ESP-19 revisao de dependencia | PASSA | dependency review so em pull_request, fail-on-severity high, action fixada por SHA |
+| ESP-20 alerta acionavel | PASSA | criterio de chamado proprio em docs/SLO.md para a demonstracao publicada |
+| ESP-21 esquema de dados de modelo | N/A | sem treino, inferencia ou biblioteca de modelo; veredito sai de regra sobre o lockfile |
+
+Ferramenta que denuncia pacote envenenado nao pode ela mesma vazar
+configuracao: o exemplo de ambiente nao traz valor algum e o
+.gitignore passou a barrar .env em qualquer variante. A analise e
+regra deterministica sobre nomes, versoes e origens declaradas no
+arquivo, sem modelo treinado por tras do laudo.

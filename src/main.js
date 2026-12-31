@@ -163,4 +163,5 @@ function render() {
   app.append(conhecida);
 }
 render();
+// Sem service worker o laudo segue online; falha aqui nao bloqueia.
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
